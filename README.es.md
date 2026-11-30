@@ -93,7 +93,7 @@ vuelve a cargar desde memoria (sin archivos temporales), lo que además da una
 pila de deshacer sencilla.
 
 El núcleo se comparte con la versión Android
-([IbanascaPDFAndroid](https://github.com/carlosperezco/IbanascaPDFAndroid)), que
+([Ibanasca PDF Mobile](https://github.com/carlosperezco/IbanascaPDFMobile)), que
 incluye este repositorio como submódulo de git y solo compila `core/` y `lang/`.
 `core/CMakeLists.txt` espera los destinos `ibz_pdfium`, `ibz_qpdf` e `ibz_zlib`
 (y `ibz_gnutls` si `IBZ_FIRMA_GNUTLS=ON`).

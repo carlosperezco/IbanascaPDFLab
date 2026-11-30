@@ -91,7 +91,7 @@ The document lives in memory; each operation produces a new PDF that PDFium
 reloads from memory (no temporary files), which also gives a simple undo stack.
 
 The core is shared with the Android version
-([IbanascaPDFAndroid](https://github.com/carlosperezco/IbanascaPDFAndroid)), which
+([Ibanasca PDF Mobile](https://github.com/carlosperezco/IbanascaPDFMobile)), which
 includes this repository as a git submodule and builds only `core/` and `lang/`.
 `core/CMakeLists.txt` expects the targets `ibz_pdfium`, `ibz_qpdf` and `ibz_zlib`
 (and `ibz_gnutls` when `IBZ_FIRMA_GNUTLS=ON`).
