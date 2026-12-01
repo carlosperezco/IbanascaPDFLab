@@ -1,6 +1,6 @@
 /**
  * @file visor.h
- * @brief Vista continua de las páginas (PDFium → cairo).
+ * @brief Vista continua de las páginas (motor PDF → cairo).
  *
  * No usa un widget del tamaño del documento (los sistemas de ventanas limitan
  * su tamaño): dibuja solo las páginas visibles en un GtkDrawingArea y maneja

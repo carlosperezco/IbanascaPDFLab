@@ -1,16 +1,15 @@
 /**
  * @file documento.cpp
- * @brief Documento PDF sobre PDFium.
+ * @brief Documento PDF: bytes en memoria, pila de deshacer y motor de dibujo (motor_pdf.h).
  */
 #include "ibanascapdfcore/documento.h"
 
 #include "ibanascapdfcore/error.h"
 #include "ibanascapdfcore/rutas.h"
 
-#include <fpdfview.h>
+#include "motor_pdf.h"
 
 #include <fstream>
-#include <mutex>
 #include <system_error>
 #include <utility>
 
@@ -18,39 +17,12 @@ namespace fs = std::filesystem;
 
 namespace ibz {
 
-namespace {
-
-inline FPDF_DOCUMENT D(void* p) noexcept { return static_cast<FPDF_DOCUMENT>(p); }
-
-bool pdfIniciado = false;
-
-/// Traduce el último error de PDFium a una clave.
-[[noreturn]] void lanzarErrorPdfium(const std::string& detalle) {
-    switch (FPDF_GetLastError()) {
-    case FPDF_ERR_PASSWORD: throw Error("error.contrasena", detalle);
-    case FPDF_ERR_SECURITY: throw Error("error.seguridad", detalle);
-    case FPDF_ERR_FILE: throw Error("error.leer", detalle);
-    default: throw Error("error.formato", detalle);
-    }
-}
-
-} // namespace
-
 void iniciarPdf() {
-    static std::once_flag una;
-    std::call_once(una, [] {
-        FPDF_LIBRARY_CONFIG cfg{};
-        cfg.version = 2;
-        FPDF_InitLibraryWithConfig(&cfg);
-        pdfIniciado = true;
-    });
+    interno::motorIniciar();
 }
 
 void cerrarPdf() {
-    if (pdfIniciado) {
-        FPDF_DestroyLibrary();
-        pdfIniciado = false;
-    }
+    interno::motorFinalizar();
 }
 
 Documento::~Documento() {
@@ -58,7 +30,7 @@ Documento::~Documento() {
 }
 
 void Documento::cerrar() noexcept {
-    if (doc_) FPDF_CloseDocument(D(doc_));
+    interno::motorCerrar(doc_);
     doc_ = nullptr;
     bytes_.clear();
     bytes_.shrink_to_fit();
@@ -120,20 +92,12 @@ void Documento::marcarGuardado(const std::string& nombre) {
 }
 
 void Documento::cargar(Bytes&& datos, const std::string& contrasena, const std::string& detalle) {
-    // PDFium lee del búfer mientras el documento esté abierto: el vector se mueve
+    // El motor lee del búfer mientras el documento esté abierto: el vector se mueve
     // (no se copia), así que su memoria sigue siendo la misma.
-    FPDF_DOCUMENT nuevo = FPDF_LoadMemDocument64(datos.data(), datos.size(),
-                                                  contrasena.empty() ? nullptr : contrasena.c_str());
-    if (!nuevo) lanzarErrorPdfium(detalle);
+    std::vector<TamanoPagina> tamanos;
+    void* nuevo = interno::motorAbrir(datos, contrasena, detalle, tamanos);
 
-    const int n = FPDF_GetPageCount(nuevo);
-    std::vector<TamanoPagina> tamanos(static_cast<std::size_t>(n > 0 ? n : 0));
-    for (int i = 0; i < n; ++i) {
-        FS_SIZEF t{};
-        if (FPDF_GetPageSizeByIndexF(nuevo, i, &t)) tamanos[static_cast<std::size_t>(i)] = {t.width, t.height};
-    }
-
-    if (doc_) FPDF_CloseDocument(D(doc_));
+    interno::motorCerrar(doc_);
     doc_ = nuevo;
     bytes_ = std::move(datos);
     tamanos_ = std::move(tamanos);
@@ -142,28 +106,14 @@ void Documento::cargar(Bytes&& datos, const std::string& contrasena, const std::
 bool Documento::renderizar(int pagina, int inicioX, int inicioY, int anchoPagina, int altoPagina,
                            int anchoBufer, int altoBufer, unsigned char* destino, int paso) const noexcept {
     if (!doc_ || pagina < 0 || pagina >= paginas() || !destino || anchoBufer <= 0 || altoBufer <= 0) return false;
-    FPDF_PAGE p = FPDF_LoadPage(D(doc_), pagina);
-    if (!p) return false;
-    FPDF_BITMAP b = FPDFBitmap_CreateEx(anchoBufer, altoBufer, FPDFBitmap_BGRx, destino, paso);
-    if (!b) {
-        FPDF_ClosePage(p);
-        return false;
-    }
-    FPDFBitmap_FillRect(b, 0, 0, anchoBufer, altoBufer, 0xFFFFFFFF);
-    FPDF_RenderPageBitmap(b, p, inicioX, inicioY, anchoPagina, altoPagina, 0, FPDF_ANNOT);
-    FPDFBitmap_Destroy(b);
-    FPDF_ClosePage(p);
-    return true;
+    return interno::motorRenderizar(doc_, pagina, inicioX, inicioY, anchoPagina, altoPagina, anchoBufer,
+                                    altoBufer, destino, paso);
 }
 
 bool Documento::dispositivoAPagina(int pagina, int anchoPx, int altoPx, int x, int y, double& px,
                                    double& py) const noexcept {
     if (!doc_ || pagina < 0 || pagina >= paginas()) return false;
-    FPDF_PAGE p = FPDF_LoadPage(D(doc_), pagina);
-    if (!p) return false;
-    const bool ok = FPDF_DeviceToPage(p, 0, 0, anchoPx, altoPx, 0, x, y, &px, &py);
-    FPDF_ClosePage(p);
-    return ok;
+    return interno::motorDispositivoAPagina(doc_, pagina, anchoPx, altoPx, x, y, px, py);
 }
 
 void Documento::reemplazar(Bytes&& nuevos) {
@@ -178,7 +128,7 @@ void Documento::reemplazar(Bytes&& nuevos) {
         bytes_ = std::move(anterior);
         throw;
     }
-    FPDF_CloseDocument(D(docAnterior));
+    interno::motorCerrar(docAnterior);
     deshacer_.push_back(std::move(anterior));
     if (deshacer_.size() > kMaxDeshacer) deshacer_.pop_front();
     rehacer_.clear();
@@ -190,7 +140,7 @@ namespace {
 template <class Cargar>
 void cambiarEstado(std::deque<Documento::Bytes>& desde, std::deque<Documento::Bytes>& hacia,
                    Documento::Bytes& actualBytes, Cargar&& cargar) {
-    // El búfer actual sigue vivo (movido, no copiado) mientras PDFium cierra el documento.
+    // El búfer actual sigue vivo (movido, no copiado) mientras el motor cierra el documento.
     Documento::Bytes actual = std::move(actualBytes);
     try {
         cargar(std::move(desde.back()));

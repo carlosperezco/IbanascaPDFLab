@@ -45,6 +45,19 @@ cmake -S . -B build && cmake --build build -j
 
 Fedora: `sudo dnf install gcc-c++ cmake pkgconf gtk3-devel qpdf-devel zlib-devel gnutls-devel curl`.
 
+#### Linux with Poppler (no download)
+
+Instead of PDFium, the pages can be drawn with the distribution's Poppler library.
+This is how the Debian and Ubuntu packages are built. The resulting binary is under
+the GPL because Poppler is (the source code stays MIT; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
+```bash
+sudo apt install build-essential cmake pkg-config libgtk-3-dev libqpdf-dev zlib1g-dev libgnutls28-dev libpoppler-cpp-dev
+cmake -S . -B build -DIBZ_MOTOR_PDF=poppler && cmake --build build -j
+ctest --test-dir build
+```
+
 ### Windows (MSYS2, UCRT64 terminal)
 
 ```bash
@@ -133,6 +146,7 @@ priority, features or a subscription of any kind.
 
 MIT — Copyright (c) 2026 Carlos N. Perez-Montenegro (DonatellaTech).
 Third-party libraries and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Linux packages built with Poppler (Debian, Ubuntu) are distributed under the GPL as a whole.
 
 ## Credits
 

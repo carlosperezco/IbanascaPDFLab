@@ -1,9 +1,10 @@
 /**
  * @file documento.h
- * @brief Documento PDF abierto: bytes en memoria, vista PDFium y pila de deshacer.
+ * @brief Documento PDF abierto: bytes en memoria, vista del motor PDF y pila de deshacer.
  *
  * Modelo de trabajo: el PDF completo vive en memoria (`bytes()`). Cada
- * operación produce un PDF nuevo que se entrega con reemplazar(); PDFium lo
+ * operación produce un PDF nuevo que se entrega con reemplazar(); el motor
+ * (PDFium o Poppler, según se compile) lo
  * vuelve a cargar desde memoria, sin archivos temporales. El archivo original
  * nunca se modifica: solo se guarda con guardarComo() en otra ruta.
  */
@@ -17,9 +18,9 @@
 
 namespace ibz {
 
-/// Inicializa PDFium (una vez, al arrancar).
+/// Inicializa el motor PDF (una vez, al arrancar).
 void iniciarPdf();
-/// Libera PDFium (al salir, con todos los documentos cerrados).
+/// Libera el motor PDF (al salir, con todos los documentos cerrados).
 void cerrarPdf();
 
 /// Tamaño de una página en puntos PDF (1/72"), tal como se ve (rotación aplicada).
@@ -95,7 +96,7 @@ public:
 
     /**
      * @brief Sustituye el PDF por el resultado de una operación (se puede deshacer).
-     * @throws ibz::Error("error.formato") si PDFium no puede abrir el resultado;
+     * @throws ibz::Error("error.formato") si el motor no puede abrir el resultado;
      *         en ese caso el documento no cambia.
      */
     void reemplazar(Bytes&& nuevos);
@@ -129,11 +130,11 @@ public:
     const std::string& contrasena() const noexcept { return contrasena_; }
 
 private:
-    /// Abre @p datos con PDFium; si va bien, sustituye el documento actual.
+    /// Abre @p datos con el motor PDF; si va bien, sustituye el documento actual.
     void cargar(Bytes&& datos, const std::string& contrasena, const std::string& detalle);
 
-    void* doc_ = nullptr;  ///< FPDF_DOCUMENT (opaco para no exponer PDFium)
-    Bytes bytes_;          ///< PDF actual; PDFium lee directamente de aquí
+    void* doc_ = nullptr;  ///< documento del motor (opaco para no exponer PDFium ni Poppler)
+    Bytes bytes_;          ///< PDF actual; el motor lee directamente de aquí
     std::deque<Bytes> deshacer_;
     std::deque<Bytes> rehacer_;
     std::vector<TamanoPagina> tamanos_;

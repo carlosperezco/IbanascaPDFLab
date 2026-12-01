@@ -9,7 +9,16 @@ the following libraries, linked dynamically and without modification.
 | QPDF | Rotating, reordering, deleting, merging and splitting pages; preparing the digital signature | Apache-2.0 (depends on zlib, libjpeg-turbo and a crypto library: OpenSSL or GnuTLS, depending on the build) | https://github.com/qpdf/qpdf |
 | GnuTLS (with Nettle, GMP, libtasn1, p11-kit…) | Digital signature: reading .p12/.pfx certificates and creating the CMS signature (already a QPDF dependency) | LGPL-2.1-or-later (GnuTLS); LGPL-3.0-or-later or GPL-2.0-or-later (Nettle, GMP); others in `licenses/` | https://gnutls.org |
 | zlib | Reading PNG images for the visual signature (already a QPDF dependency) | Zlib | https://zlib.net |
-| PDFium (prebuilt by bblanchon/pdfium-binaries) | Rendering and navigating PDF pages | BSD-3-Clause and Apache-2.0; bundled components (FreeType, libjpeg-turbo, OpenJPEG, Little CMS, zlib, ICU…) under their own licenses | https://pdfium.googlesource.com/pdfium/ · https://github.com/bblanchon/pdfium-binaries |
+| PDFium (prebuilt by bblanchon/pdfium-binaries) | Rendering and navigating PDF pages (Windows, Android and the default Linux build) | BSD-3-Clause and Apache-2.0; bundled components (FreeType, libjpeg-turbo, OpenJPEG, Little CMS, zlib, ICU…) under their own licenses | https://pdfium.googlesource.com/pdfium/ · https://github.com/bblanchon/pdfium-binaries |
+| Poppler (poppler-cpp) — only in Linux builds made with `-DIBZ_MOTOR_PDF=poppler`, such as the Debian and Ubuntu packages | Rendering and navigating PDF pages, in place of PDFium | GPL-2.0-only or GPL-3.0-only (parts GPL-2.0-or-later) | https://poppler.freedesktop.org |
+
+### Linux packages built with Poppler
+
+Poppler is licensed under the GPL. A binary of Ibanasca PDF Lab linked with Poppler
+is therefore distributed as a whole under the GPL (version 2 or 3), while every
+file of Ibanasca PDF Lab's own source code remains under the MIT license, which is
+compatible with the GPL. The Windows installer and the Android app do not use Poppler
+and are not affected.
 
 The Windows installer also contains the runtime DLLs these libraries depend on
 (MSYS2 UCRT64 packages). `empaquetar_windows.sh` copies the license files of

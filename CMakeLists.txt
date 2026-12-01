@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(ibanascapdf
-    VERSION 1.1.2
+    VERSION 1.2.0
     DESCRIPTION "Ibanasca PDF Lab"
     HOMEPAGE_URL "https://donatellatech.com"
     LANGUAGES C CXX)
@@ -39,11 +39,25 @@ pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0>=3.22)
 pkg_check_modules(QPDF REQUIRED IMPORTED_TARGET libqpdf>=11)
 find_package(ZLIB REQUIRED) # ya es dependencia de QPDF; se usa para leer PNG
 pkg_check_modules(GNUTLS REQUIRED IMPORTED_TARGET gnutls>=3.6) # ya es dependencia de QPDF; lee los .p12
-include(${PROJECT_SOURCE_DIR}/cmake/PDFium.cmake)
+
+# Motor que dibuja las páginas: PDFium precompilado (por defecto) o Poppler del
+# sistema (-DIBZ_MOTOR_PDF=poppler, para los paquetes de Debian/Ubuntu; GPL).
+set(IBZ_MOTOR_PDF "pdfium" CACHE STRING "Motor PDF: pdfium o poppler")
+if(IBZ_MOTOR_PDF STREQUAL "poppler")
+    pkg_check_modules(POPPLER REQUIRED IMPORTED_TARGET poppler-cpp>=0.89)
+    message(STATUS "Motor PDF: Poppler ${POPPLER_VERSION} (el binario queda bajo GPL)")
+else()
+    include(${PROJECT_SOURCE_DIR}/cmake/PDFium.cmake)
+endif()
 
 # Nombres neutros que usa el núcleo (Android define los mismos con sus binarios).
-add_library(ibz_pdfium INTERFACE)
-target_link_libraries(ibz_pdfium INTERFACE PDFium::PDFium)
+if(IBZ_MOTOR_PDF STREQUAL "poppler")
+    add_library(ibz_poppler INTERFACE)
+    target_link_libraries(ibz_poppler INTERFACE PkgConfig::POPPLER)
+else()
+    add_library(ibz_pdfium INTERFACE)
+    target_link_libraries(ibz_pdfium INTERFACE PDFium::PDFium)
+endif()
 add_library(ibz_qpdf INTERFACE)
 target_link_libraries(ibz_qpdf INTERFACE PkgConfig::QPDF)
 add_library(ibz_zlib INTERFACE)
@@ -79,9 +93,14 @@ add_custom_target(ibz_datos ALL
 install(TARGETS ibanascapdf RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY config lang assets DESTINATION ${CMAKE_INSTALL_DATADIR}/ibanascapdf)
 if(UNIX AND NOT APPLE)
-    install(FILES ${PDFIUM_RUNTIME} DESTINATION ${CMAKE_INSTALL_LIBDIR}/ibanascapdf)
+    if(NOT IBZ_MOTOR_PDF STREQUAL "poppler")
+        install(FILES ${PDFIUM_RUNTIME} DESTINATION ${CMAKE_INSTALL_LIBDIR}/ibanascapdf)
+    endif()
     install(FILES assets/ibanascapdf.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES assets/ibanascapdf.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    install(FILES assets/ibanascapdf.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+    install(FILES assets/com.donatellatech.ibanascapdf.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+    install(FILES doc/ibanascapdf.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 endif()
 
 # ------------------------------------------------------------------ instalador (Windows, NSIS vía CPack)

@@ -4,6 +4,7 @@
  */
 #include <ibanascapdfcore/claves.h>
 #include <ibanascapdfcore/dibujo.h>
+#include <ibanascapdfcore/documento.h>
 #include <ibanascapdfcore/error.h>
 #include <ibanascapdfcore/firma.h>
 #include <ibanascapdfcore/imagen.h>
@@ -44,9 +45,102 @@ bool lanzaRangos(const char* t, int total) {
     return false;
 }
 
+/// PDF mínimo de 200 × 100 pt con un cuadrado negro en (0..50, 50..100) y /Rotate @p rot.
+ibz::Documento::Bytes pdfCuadrado(int rot) {
+    const std::string contenido = "0 0 0 rg 0 50 50 50 re f\n";
+    std::vector<std::string> objetos = {
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Rotate " + std::to_string(rot) +
+            " /Contents 4 0 R /Resources << >> >>",
+        "<< /Length " + std::to_string(contenido.size()) + " >>\nstream\n" + contenido + "endstream"};
+    std::string pdf = "%PDF-1.4\n";
+    std::vector<std::size_t> pos;
+    for (std::size_t i = 0; i < objetos.size(); ++i) {
+        pos.push_back(pdf.size());
+        pdf += std::to_string(i + 1) + " 0 obj\n" + objetos[i] + "\nendobj\n";
+    }
+    const std::size_t xref = pdf.size();
+    pdf += "xref\n0 " + std::to_string(objetos.size() + 1) + "\n0000000000 65535 f \n";
+    for (std::size_t p : pos) {
+        char linea[24];
+        std::snprintf(linea, sizeof(linea), "%010zu 00000 n \n", p);
+        pdf += linea;
+    }
+    pdf += "trailer\n<< /Size " + std::to_string(objetos.size() + 1) + " /Root 1 0 R >>\nstartxref\n" +
+           std::to_string(xref) + "\n%%EOF\n";
+    return ibz::Documento::Bytes(pdf.begin(), pdf.end());
+}
+
+/// Dibuja la página y comprueba, píxel a píxel en una rejilla, que lo negro está justo
+/// donde dispositivoAPagina() dice que cae el cuadrado (vale para cualquier motor).
+void probarMotor(int rot) {
+    const std::string que = "motor PDF, /Rotate " + std::to_string(rot) + ": ";
+    ibz::Documento d;
+    try {
+        d.abrirMemoria(pdfCuadrado(rot), "cuadrado.pdf");
+    } catch (const ibz::Error& e) {
+        comprobar(false, (que + "abrir (" + e.clave() + ")").c_str());
+        return;
+    }
+    comprobar(d.paginas() == 1, (que + "páginas").c_str());
+    const bool girada = rot % 180 != 0;
+    const ibz::TamanoPagina t = d.tamano(0);
+    comprobar(std::fabs(t.ancho - (girada ? 100.f : 200.f)) < 0.5f && std::fabs(t.alto - (girada ? 200.f : 100.f)) < 0.5f,
+              (que + "tamaño con rotación").c_str());
+
+    // Página completa a 2 px/pt, dibujada desplazada para probar también los recortes.
+    const int ancho = static_cast<int>(t.ancho * 2), alto = static_cast<int>(t.alto * 2);
+    const int bx = ancho - 40, by = alto - 30, dx = -30, dy = -20; // búfer más pequeño que la página
+    std::vector<unsigned char> buf(static_cast<std::size_t>(bx) * by * 4, 0);
+    comprobar(d.renderizar(0, dx, dy, ancho, alto, bx, by, buf.data(), bx * 4), (que + "renderizar").c_str());
+
+    int malos = 0, negros = 0;
+    for (int y = 2; y < by; y += 7)
+        for (int x = 2; x < bx; x += 7) {
+            double px = 0, py = 0;
+            if (!d.dispositivoAPagina(0, ancho, alto, x - dx, y - dy, px, py)) {
+                ++malos;
+                continue;
+            }
+            const bool dentro = px > 2 && px < 48 && py > 52 && py < 98;
+            const bool fuera = px < -2 || px > 52 || py < 48 || py > 102;
+            const unsigned char* c = &buf[(static_cast<std::size_t>(y) * bx + x) * 4];
+            const bool oscuro = c[0] < 60 && c[1] < 60 && c[2] < 60;
+            const bool blanco = c[0] > 200 && c[1] > 200 && c[2] > 200;
+            if (dentro) {
+                ++negros;
+                if (!oscuro) ++malos;
+            } else if (fuera && !blanco) {
+                ++malos;
+            }
+        }
+    comprobar(negros > 20 && malos == 0, (que + "dibujo coherente con las coordenadas").c_str());
+
+    // Esquina superior izquierda de la pantalla = esquina que corresponde según la rotación.
+    double px = -1, py = -1;
+    d.dispositivoAPagina(0, ancho, alto, 0, 0, px, py);
+    const double ex = (rot == 180 || rot == 270) ? 200 : 0;
+    const double ey = (rot == 0 || rot == 270) ? 100 : 0;
+    comprobar(std::fabs(px - ex) < 1 && std::fabs(py - ey) < 1, (que + "esquina superior izquierda").c_str());
+
+    // Contraseña: un PDF sin cifrar se abre aunque se dé una; los bytes no válidos dan error.formato.
+    bool formato = false;
+    try {
+        ibz::Documento malo;
+        malo.abrirMemoria(ibz::Documento::Bytes{'n', 'o', ' ', 'p', 'd', 'f'}, "x.pdf");
+    } catch (const ibz::Error& e) {
+        formato = e.clave() == "error.formato" || e.clave() == "error.leer";
+    }
+    comprobar(formato, (que + "error con datos no PDF").c_str());
+}
+
 } // namespace
 
 int main() {
+    ibz::iniciarPdf();
+    for (int rot : {0, 90, 180, 270}) probarMotor(rot);
+
     using V = std::vector<int>;
     comprobar(ibz::analizarRangos("1-3,5", 10) == V{0, 1, 2, 4}, "rangos simples");
     comprobar(ibz::analizarRangos(" 8- ", 10) == V{7, 8, 9}, "rango abierto al final");
@@ -186,6 +280,7 @@ int main() {
         comprobar(ibz::parametroVisible(p, con("dibujo")) && !ibz::parametroVisible(p, con("invisible")), "visibleSi");
     }
 
+    ibz::cerrarPdf();
     if (fallos == 0) std::printf("Todas las pruebas correctas\n");
     return fallos == 0 ? 0 : 1;
 }

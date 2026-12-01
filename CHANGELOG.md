@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- Optional PDF engine for Linux: Poppler from the distribution (`-DIBZ_MOTOR_PDF=poppler`)
+  instead of the prebuilt PDFium. It needs no download during the build, as Debian and
+  Ubuntu require. A binary built this way is distributed under the GPL because Poppler is
+  GPL; the source code stays MIT. Windows and Android keep PDFium (the default).
+- AppStream metadata (`com.donatellatech.ibanascapdf.metainfo.xml`), a manual page
+  (`ibanascapdf.1`) and the 256 px icon are installed on Linux.
+- Core tests for opening, drawing and coordinates of rotated pages (for both engines).
+
+### Changed
+- The PDF engine is a separate file in the core (`motor_pdfium.cpp`, `motor_poppler.cpp`);
+  `Documento` behaves the same with either one.
+
 ## [1.1.2] - 2026-11-25
 
 ### Fixed

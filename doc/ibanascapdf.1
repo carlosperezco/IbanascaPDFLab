@@ -1,0 +1,38 @@
+.TH IBANASCAPDF 1 "December 2026" "ibanascapdf 1.2.0" "User Commands"
+.SH NAME
+ibanascapdf \- lightweight PDF editor
+.SH SYNOPSIS
+.B ibanascapdf
+.RI [ file.pdf ]
+.SH DESCRIPTION
+.B ibanascapdf
+(Ibanasca PDF Lab) is a graphical program to view and edit PDF files.
+It rotates, moves, deletes, duplicates and inserts pages, merges and splits
+documents, adds text and PNG images, and signs documents with a digital
+signature (PAdES\-B\-B) from a .p12/.pfx certificate or with a signature drawn
+with the mouse.
+.PP
+The original file is never overwritten: changes are saved with
+\(lqSave as\(rq.
+.SH OPTIONS
+.TP
+.I file.pdf
+PDF file to open at start.
+.SH FILES
+.TP
+.I ~/.config/donatellatech/ibanascapdf/
+User settings.
+.TP
+.I /usr/share/ibanascapdf/
+Language files and other data.
+.SH ENVIRONMENT
+The interface language follows the system language (English, Spanish or
+Italian) and can be changed in the program.
+.SH BUGS
+Report bugs at
+.UR https://github.com/carlosperezco/IbanascaPDFLab/issues
+.UE .
+.SH AUTHOR
+Carlos N. Perez\-Montenegro (DonatellaTech) <contacto@donatellatech.com>.
+.SH COPYRIGHT
+The program's source code is released under the MIT license.
