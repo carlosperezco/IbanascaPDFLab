@@ -2,7 +2,7 @@
 <!-- Copyright 2026 Carlos N. Perez-Montenegro (DonatellaTech) -->
 <component type="desktop-application">
   <id>com.donatellatech.ibanascapdf</id>
-  <metadata_license>CC0-1.0</metadata_license>
+  <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <name>Ibanasca PDF Lab</name>
   <summary>Lightweight PDF editor</summary>
@@ -12,46 +12,29 @@
     <name>DonatellaTech</name>
   </developer>
   <description>
-    <p>
-      Ibanasca PDF Lab views and edits PDF files without changing the original:
-      every change is written to a new file.
-    </p>
+    <p>Ibanasca PDF Lab views and edits PDF files without changing the original: every change is written to a new file.</p>
+    <p xml:lang="es">Ibanasca PDF Lab muestra y edita archivos PDF sin modificar el original: cada cambio se guarda en un archivo nuevo.</p>
+    <p xml:lang="it">Ibanasca PDF Lab visualizza e modifica file PDF senza toccare l'originale: ogni modifica viene salvata in un nuovo file.</p>
     <ul>
       <li>Continuous view with zoom, thumbnails and password-protected PDFs</li>
+      <li xml:lang="es">Vista continua con zoom, miniaturas y PDF protegidos con contraseña</li>
+      <li xml:lang="it">Vista continua con zoom, miniature e PDF protetti da password</li>
       <li>Rotate, move, delete, duplicate and insert pages</li>
+      <li xml:lang="es">Girar, mover, borrar, duplicar e insertar páginas</li>
+      <li xml:lang="it">Ruotare, spostare, eliminare, duplicare e inserire pagine</li>
       <li>Merge and split documents</li>
+      <li xml:lang="es">Unir y dividir documentos</li>
+      <li xml:lang="it">Unire e dividere documenti</li>
       <li>Add text and PNG images</li>
+      <li xml:lang="es">Añadir texto e imágenes PNG</li>
+      <li xml:lang="it">Aggiungere testo e immagini PNG</li>
       <li>Digital signature (PAdES-B-B) with a .p12/.pfx certificate and signatures drawn with the mouse</li>
+      <li xml:lang="es">Firma digital (PAdES-B-B) con certificado .p12/.pfx y firmas dibujadas con el ratón</li>
+      <li xml:lang="it">Firma digitale (PAdES-B-B) con certificato .p12/.pfx e firme disegnate con il mouse</li>
     </ul>
     <p>The interface is available in English, Spanish and Italian.</p>
-  </description>
-  <description xml:lang="es">
-    <p>
-      Ibanasca PDF Lab muestra y edita archivos PDF sin modificar el original:
-      cada cambio se guarda en un archivo nuevo.
-    </p>
-    <ul>
-      <li>Vista continua con zoom, miniaturas y PDF protegidos con contraseña</li>
-      <li>Girar, mover, borrar, duplicar e insertar páginas</li>
-      <li>Unir y dividir documentos</li>
-      <li>Añadir texto e imágenes PNG</li>
-      <li>Firma digital (PAdES-B-B) con certificado .p12/.pfx y firmas dibujadas con el ratón</li>
-    </ul>
-    <p>La interfaz está en inglés, español e italiano.</p>
-  </description>
-  <description xml:lang="it">
-    <p>
-      Ibanasca PDF Lab visualizza e modifica file PDF senza toccare l'originale:
-      ogni modifica viene salvata in un nuovo file.
-    </p>
-    <ul>
-      <li>Vista continua con zoom, miniature e PDF protetti da password</li>
-      <li>Ruotare, spostare, eliminare, duplicare e inserire pagine</li>
-      <li>Unire e dividere documenti</li>
-      <li>Aggiungere testo e immagini PNG</li>
-      <li>Firma digitale (PAdES-B-B) con certificato .p12/.pfx e firme disegnate con il mouse</li>
-    </ul>
-    <p>L'interfaccia è in inglese, spagnolo e italiano.</p>
+    <p xml:lang="es">La interfaz está en inglés, español e italiano.</p>
+    <p xml:lang="it">L'interfaccia è in inglese, spagnolo e italiano.</p>
   </description>
   <launchable type="desktop-id">ibanascapdf.desktop</launchable>
   <provides>
