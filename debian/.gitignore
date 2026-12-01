@@ -1,0 +1,7 @@
+/.debhelper/
+/debhelper-build-stamp
+/files
+/ibanascapdf/
+/*.substvars
+/*.debhelper.log
+/*.debhelper

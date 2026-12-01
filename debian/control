@@ -1,0 +1,35 @@
+Source: ibanascapdf
+Section: graphics
+Maintainer: Carlos N. Perez-Montenegro <carlos.perez_co@yahoo.com>
+Build-Depends:
+ cmake,
+ debhelper-compat (= 13),
+ libgnutls28-dev,
+ libgtk-3-dev,
+ libpoppler-cpp-dev,
+ libqpdf-dev,
+ pkgconf,
+ zlib1g-dev,
+Standards-Version: 4.7.4
+Homepage: https://donatellatech.com/IbanascaPDFLab/
+Vcs-Browser: https://github.com/carlosperezco/IbanascaPDFLab/tree/debian
+Vcs-Git: https://github.com/carlosperezco/IbanascaPDFLab.git -b debian
+
+Package: ibanascapdf
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: lightweight PDF editor
+ Ibanasca PDF Lab is a small graphical program to view and edit PDF files.
+ It never overwrites the original file: every change is saved to a new one.
+ .
+ Features:
+  - continuous view with zoom, thumbnails and password-protected files;
+  - rotate, move, delete, duplicate and insert pages;
+  - merge documents and split them by page or by ranges;
+  - add text and PNG images;
+  - PAdES-B-B digital signature with a .p12/.pfx certificate, and
+    signatures drawn with the mouse, stored as vector paths.
+ .
+ The interface is available in English, Spanish and Italian.

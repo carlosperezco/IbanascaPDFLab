@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake
+
+# Poppler from the archive instead of the prebuilt PDFium (no download during
+# the build). The core tests run in dh_auto_test.
+override_dh_auto_configure:
+	dh_auto_configure -- -DIBZ_MOTOR_PDF=poppler -DIBZ_PRUEBAS=ON
