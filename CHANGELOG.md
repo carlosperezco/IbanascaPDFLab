@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-02
+
+### Changed
+- Windows installer: the program is registered in Windows with a fixed key
+  ("IbanascaPDFLab") and the name "Ibanasca PDF Lab", so each update replaces the
+  previous one in "Apps" and can be managed by winget. The installer removes the
+  entries left by versions up to 1.2.0. The program itself and the user's settings
+  do not change.
+- Linux metadata (AppStream): screenshots, help and donation links, brand colours and
+  supported input devices, so software centres show the program more completely. The
+  desktop file declares `StartupWMClass` and `StartupNotify`.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(ibanascapdf
-    VERSION 1.2.0
+    VERSION 1.2.1
     DESCRIPTION "Ibanasca PDF Lab"
     HOMEPAGE_URL "https://donatellatech.com"
     LANGUAGES C CXX)
@@ -110,6 +110,9 @@ set(CPACK_PACKAGE_NAME "IbanascaPDFLab")
 set(CPACK_PACKAGE_VENDOR "DonatellaTech")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Ibanasca PDF Lab - editor ligero de PDF")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+# Clave fija en Windows («Aplicaciones», winget): sin la versión, para que cada
+# actualización reemplace a la anterior en lugar de añadir otra entrada.
+set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "IbanascaPDFLab")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "DonatellaTech\\\\Ibanasca PDF Lab")
 set(CPACK_PACKAGE_EXECUTABLES "ibanascapdf;Ibanasca PDF Lab")
 set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE")
@@ -119,14 +122,21 @@ if(WIN32)
     set(CPACK_INSTALL_CMAKE_PROJECTS "")
     set(CPACK_INSTALLED_DIRECTORIES "${PROJECT_SOURCE_DIR}/dist;.")
     set(CPACK_NSIS_PACKAGE_NAME "Ibanasca PDF Lab")
-    set(CPACK_NSIS_DISPLAY_NAME "Ibanasca PDF Lab ${PROJECT_VERSION}")
+    set(CPACK_NSIS_DISPLAY_NAME "Ibanasca PDF Lab")   # la versión va en DisplayVersion
     set(CPACK_NSIS_MUI_ICON "${PROJECT_SOURCE_DIR}/assets/ibanascapdf.ico")
     set(CPACK_NSIS_MUI_UNIICON "${PROJECT_SOURCE_DIR}/assets/ibanascapdf.ico")
     set(CPACK_NSIS_INSTALLED_ICON_NAME "bin\\\\ibanascapdf.exe")
     set(CPACK_NSIS_EXECUTABLES_DIRECTORY "bin")
     set(CPACK_NSIS_URL_INFO_ABOUT "https://donatellatech.com")
     set(CPACK_NSIS_CONTACT "contacto@donatellatech.com")
-    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)   # en silencio con /S
+    # Quita las instalaciones anteriores a 1.2.1, registradas con la versión en la clave.
+    # El script se inserta tal cual (makensis no siempre resuelve rutas en !include);
+    # se duplican \ y " porque CPack quita un nivel de escape al generar el .nsi.
+    file(READ "${PROJECT_SOURCE_DIR}/tools/nsis/migrar_versiones.nsh" _ibz_nsis)
+    string(REPLACE "\\" "\\\\" _ibz_nsis "${_ibz_nsis}")
+    string(REPLACE "\"" "\\\"" _ibz_nsis "${_ibz_nsis}")
+    set(CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS "${_ibz_nsis}")
     # La página de opciones de CPack es la que ofrece el acceso directo opcional
     # en el escritorio; por defecto NO se añade nada al PATH.
     set(CPACK_NSIS_MODIFY_PATH ON)

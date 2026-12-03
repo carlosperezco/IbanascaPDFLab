@@ -51,12 +51,50 @@
     <keyword>merge</keyword>
     <keyword>split</keyword>
   </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A PDF open with page thumbnails</caption>
+      <caption xml:lang="es">Un PDF abierto con las miniaturas de las páginas</caption>
+      <caption xml:lang="it">Un PDF aperto con le miniature delle pagine</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/ventana-principal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Signing a document with a signature drawn with the mouse</caption>
+      <caption xml:lang="es">Firma de un documento con una firma dibujada con el ratón</caption>
+      <caption xml:lang="it">Firma di un documento con una firma disegnata con il mouse</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/firma.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Rotating and organizing pages</caption>
+      <caption xml:lang="es">Girar y organizar páginas</caption>
+      <caption xml:lang="it">Ruotare e organizzare le pagine</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/paginas.png</image>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://donatellatech.com/IbanascaPDFLab/</url>
+  <url type="help">https://donatellatech.com/IbanascaPDFLab/?lang=en&amp;p=manual</url>
+  <url type="donation">https://buymeacoffee.com/CarlosNPerezM</url>
   <url type="bugtracker">https://github.com/carlosperezco/IbanascaPDFLab/issues</url>
   <url type="vcs-browser">https://github.com/carlosperezco/IbanascaPDFLab</url>
   <update_contact>contacto@donatellatech.com</update_contact>
   <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#a5d6a7</color>
+    <color type="primary" scheme_preference="dark">#1f5e1c</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
   <releases>
+    <release version="1.2.1" date="2026-12-02">
+      <description>
+        <p>The Windows installer registers the program with a fixed name, so updates replace the previous version.</p>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-01">
       <description>
         <p>Linux builds can use the Poppler library from the distribution to draw the pages.</p>
