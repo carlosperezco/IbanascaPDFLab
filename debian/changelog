@@ -1,3 +1,9 @@
+ibanascapdf (1.3.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Carlos N. Perez-Montenegro <carlos.perez_co@yahoo.com>  Thu, 17 Dec 2026 22:50:56 +0100
+
 ibanascapdf (1.2.0-1) unstable; urgency=medium
 
   * Initial release. (Closes: #1155988)

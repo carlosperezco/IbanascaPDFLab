@@ -29,6 +29,8 @@ Description: lightweight PDF editor
   - rotate, move, delete, duplicate and insert pages;
   - merge documents and split them by page or by ranges;
   - add text and PNG images;
+  - print, export pages as PNG images and edit document properties;
+  - save copies protected with a password (AES-256) or without one;
   - PAdES-B-B digital signature with a .p12/.pfx certificate, and
     signatures drawn with the mouse, stored as vector paths.
  .
