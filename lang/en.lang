@@ -31,6 +31,10 @@ accion.primera_pagina = _First Page
 accion.ultima_pagina = _Last Page
 accion.ir_a_pagina = _Go to Page…
 accion.acerca_de = _About Ibanasca PDF Lab
+accion.imprimir = _Print…
+accion.proteger = _Protect with Password…
+accion.quitar_contrasena = _Remove Password…
+accion.propiedades = Proper_ties…
 
 dialogo.abrir = Open PDF
 dialogo.guardar_como = Save PDF As
@@ -58,6 +62,8 @@ filtro.certificado = Certificates (.p12, .pfx)
 filtro.pdf = PDF documents
 archivo.sin_titulo = Untitled
 archivo.sufijo = -edited
+archivo.sufijo_protegido = -protected
+archivo.sufijo_sin_contrasena = -no-password
 
 estado.sin_documento = No document
 estado.pagina_antes = Page
@@ -98,6 +104,14 @@ error.firma = The digital signature could not be created.
 error.firma_cifrado = The document is password protected and this version cannot sign it. Use an unprotected copy.
 error.ya_firmado = The document already has a digital signature. This version supports a single signature per document.
 error.desconocido = Unexpected error.
+error.imprimir = The document could not be printed.
+error.permisos_imprimir = The author of this PDF does not allow printing it.
+error.permisos_copiar = The author of this PDF does not allow copying its content or exporting its pages as images.
+error.permisos_autor = The author of this PDF restricted its permissions with an owner password. To change or remove the protection, open it with that password.
+error.contrasena_vacia = Type a password.
+error.sin_contrasena = This document has no password.
+error.imagen_grande = The page is too large to export at that resolution. Choose a lower resolution.
+error.dibujar = The page could not be drawn.
 
 # Módulos de páginas
 modulo.rotar_derecha.nombre = Rotate _Right
@@ -181,6 +195,11 @@ firma.aspecto.fecha = Date: {1}
 # Módulos de documento
 modulo.fusionar.nombre = _Merge with Other PDFs…
 modulo.separar.nombre = _Split or Extract Pages…
+modulo.exportar_imagen.nombre = _Export Pages as Images (PNG)…
+param.ppp = Resolution:
+param.ppp.96 = 96 dpi (screen)
+param.ppp.150 = 150 dpi (normal)
+param.ppp.300 = 300 dpi (print)
 param.archivos = PDFs to add:
 param.donde = Insert:
 param.donde.final = At the end
@@ -214,6 +233,45 @@ error.dibujo = The signature drawing is not valid.
 error.dibujo_vacio = Draw the signature before accepting.
 error.firma_no_disponible = Digital signatures are not available in this version.
 error.certificado_algoritmo = The certificate uses an unsupported key type (only RSA and ECDSA).
+
+# Print, passwords and properties
+dialogo.proteger.titulo = Protect with Password
+dialogo.proteger.texto = A protected copy of the document will be saved. The open document does not change.
+dialogo.proteger.contrasena = Password:
+dialogo.proteger.repetir = Repeat password:
+dialogo.proteger.imprimir = Allow _printing
+dialogo.proteger.copiar = Allow _copying text and images
+dialogo.proteger.aviso = If you forget the password you will not be able to open the copy. Keep it in a safe place.
+dialogo.proteger.vacia = Type a password.
+dialogo.proteger.no_coinciden = The passwords do not match.
+mensaje.copia_protegida = The protected copy was saved:\n{1}
+mensaje.copia_sin_contrasena = The copy without password was saved:\n{1}
+dialogo.propiedades.titulo = Document Properties
+prop.titulo = Title:
+prop.autor = Author:
+prop.asunto = Subject:
+prop.palabras_clave = Keywords:
+prop.aviso_firma = The document is digitally signed: changing these fields invalidates the signature.
+prop.archivo = File:
+prop.tamano_archivo = File size:
+prop.paginas = Pages:
+prop.tamano_pagina = Size of page {1}:
+prop.mm = {1} × {2} mm
+prop.version = PDF version:
+prop.seguridad = Security:
+prop.seguridad.ninguna = No password
+prop.seguridad.contrasena = Password protected
+prop.seguridad.restricciones = Protected; the author does not allow: {1}
+prop.restriccion.imprimir = printing
+prop.restriccion.copiar = copying
+prop.restriccion.modificar = modifying
+prop.firmas = Digital signature:
+prop.si = Yes
+prop.no = No
+prop.creado = Created:
+prop.modificado = Modified:
+prop.creador = Created with:
+prop.productor = Produced by:
 
 # Solo Android
 android.organizar = Organize pages

@@ -6,10 +6,12 @@
 #include <ibanascapdfcore/dibujo.h>
 #include <ibanascapdfcore/documento.h>
 #include <ibanascapdfcore/error.h>
+#include <ibanascapdfcore/exportar.h>
 #include <ibanascapdfcore/firma.h>
 #include <ibanascapdfcore/imagen.h>
 #include <ibanascapdfcore/idioma.h>
 #include <ibanascapdfcore/modulo.h>
+#include <ibanascapdfcore/propiedades.h>
 #include <ibanascapdfcore/rangos.h>
 #include <ibanascapdfcore/texto.h>
 
@@ -135,11 +137,101 @@ void probarMotor(int rot) {
     comprobar(formato, (que + "error con datos no PDF").c_str());
 }
 
+/// Clave del ibz::Error que lanza @p f, o vacío si no lanza.
+template <class F>
+std::string claveError(F&& f) {
+    try {
+        f();
+    } catch (const ibz::Error& e) {
+        return e.clave();
+    }
+    return {};
+}
+
+/// Propiedades, contraseñas y exportar a PNG (QPDF, zlib y el motor PDF).
+void probarPropiedadesYSeguridad() {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / ("ibz_prueba_" + std::to_string(std::time(nullptr)));
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir);
+
+    ibz::Documento d;
+    d.abrirMemoria(pdfCuadrado(0), "cuadrado.pdf");
+    comprobar(!ibz::permisos(d).cifrado && ibz::permisos(d).propietario, "permisos: PDF sin cifrar");
+
+    // Propiedades (UTF-8) y deshacer.
+    ibz::escribirPropiedades(d, "T\xC3\xADtulo (prueba)", "Autora \xC3\xB1", "", "pdf, prueba");
+    ibz::Propiedades p = ibz::leerPropiedades(d);
+    comprobar(p.titulo == "T\xC3\xADtulo (prueba)" && p.autor == "Autora \xC3\xB1" && p.asunto.empty() &&
+                  p.palabrasClave == "pdf, prueba",
+              "propiedades: escribir y leer");
+    comprobar(p.modificacion.size() == 16 && !p.firmado && !p.versionPdf.empty(), "propiedades: fecha y versión");
+    comprobar(d.paginas() == 1 && d.puedeDeshacer(), "propiedades: se puede deshacer");
+    d.deshacer();
+    comprobar(ibz::leerPropiedades(d).titulo.empty(), "propiedades: deshacer");
+
+    // Copia con contraseña, sin imprimir.
+    const fs::path protegido = dir / "protegido.pdf";
+    comprobar(claveError([&] { ibz::guardarConContrasena(d, protegido, "", true, true); }) == "error.contrasena_vacia",
+              "contraseña vacía");
+    ibz::guardarConContrasena(d, protegido, "s3cr3to", false, true);
+    ibz::Documento c;
+    comprobar(claveError([&] { c.abrir(protegido); }) == "error.contrasena", "copia protegida pide contraseña");
+    c.abrir(protegido, "s3cr3to");
+    ibz::Permisos pc = ibz::permisos(c);
+    comprobar(pc.cifrado && !pc.propietario && !pc.imprimir && pc.copiar && !pc.puedeCambiarProteccion(),
+              "permisos de la copia protegida");
+    comprobar(claveError([&] { ibz::guardarSinContrasena(c, dir / "libre.pdf"); }) == "error.permisos_autor",
+              "no se quitan restricciones ajenas");
+    comprobar(!fs::exists(dir / "libre.pdf"), "nada escrito si se rechaza");
+
+    // Sin restricciones: con la contraseña de apertura se puede quitar.
+    const fs::path abierto = dir / "abierto.pdf";
+    ibz::guardarConContrasena(d, abierto, "clave", true, true);
+    ibz::Documento a;
+    a.abrir(abierto, "clave");
+    ibz::guardarSinContrasena(a, dir / "libre.pdf");
+    ibz::Documento l;
+    l.abrir(dir / "libre.pdf");
+    comprobar(!ibz::permisos(l).cifrado && l.paginas() == 1, "copia sin contraseña");
+    comprobar(claveError([&] { ibz::guardarSinContrasena(l, dir / "otra.pdf"); }) == "error.sin_contrasena",
+              "quitar contraseña a un PDF sin contraseña");
+    comprobar(claveError([&] { ibz::guardarSinContrasena(a, abierto); }) == "error.sobrescribir_original",
+              "no se sobrescribe el original");
+
+    // Exportar a PNG: tamaño a 144 ppp y cuadrado negro arriba a la izquierda.
+    const auto creados = ibz::exportarPaginasPng(d, {0}, 144, dir, "pag");
+    comprobar(creados.size() == 1 && creados[0].filename() == "pag-p1.png", "exportar: nombre del archivo");
+    try {
+        const ibz::ImagenRaster img = ibz::leerPng(creados.at(0));
+        const auto px = [&](int x, int y) { return img.color[(static_cast<std::size_t>(y) * img.ancho + x) * 3]; };
+        comprobar(img.ancho == 400 && img.alto == 200 && img.canales == 3, "exportar: tamaño a 144 ppp");
+        comprobar(px(40, 40) < 60 && px(300, 150) > 200, "exportar: contenido de la página");
+    } catch (const ibz::Error& e) {
+        comprobar(false, ("exportar: leer PNG (" + e.clave() + ")").c_str());
+    }
+    comprobar(claveError([&] { ibz::exportarPaginasPng(d, {0}, 144, dir, "pag"); }) == "error.existe",
+              "exportar: no se sobrescribe");
+    ibz::Documento sinCopia;
+    ibz::guardarConContrasena(d, dir / "sincopia.pdf", "x", true, false);
+    sinCopia.abrir(dir / "sincopia.pdf", "x");
+    comprobar(claveError([&] { ibz::exportarPaginasPng(sinCopia, {0}, 96, dir, "nc"); }) == "error.permisos_copiar",
+              "exportar respeta el permiso de copiar");
+
+    fs::remove_all(dir, ec);
+}
+
 } // namespace
 
 int main() {
     ibz::iniciarPdf();
     for (int rot : {0, 90, 180, 270}) probarMotor(rot);
+    try {
+        probarPropiedadesYSeguridad();
+    } catch (const ibz::Error& e) {
+        comprobar(false, ("propiedades y seguridad: " + e.clave() + " " + e.detalle()).c_str());
+    }
 
     using V = std::vector<int>;
     comprobar(ibz::analizarRangos("1-3,5", 10) == V{0, 1, 2, 4}, "rangos simples");

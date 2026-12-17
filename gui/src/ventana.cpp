@@ -8,6 +8,7 @@
 #include "ibanascapdfgui/interfaz.h"
 
 #include "dialogos.h"
+#include "imprimir.h"
 #include "miniaturas.h"
 #include "util.h"
 #include "version.h"
@@ -19,6 +20,7 @@
 #include <ibanascapdfcore/idioma.h>
 #include <ibanascapdfcore/modulo.h>
 #include <ibanascapdfcore/operaciones.h>
+#include <ibanascapdfcore/propiedades.h>
 #include <ibanascapdfcore/texto.h>
 #include <ibanascapdfcore/rutas.h>
 
@@ -27,6 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <memory>
@@ -91,6 +94,11 @@ private:
     void accionDeshacer();
     void accionRehacer();
     void accionIrAPagina();
+    void accionImprimir();
+    void accionProteger();
+    void accionQuitarContrasena();
+    void accionPropiedades();
+    std::string carpetaInicial() const;
     void agregarModulos(GtkWidget* menu, const char* grupo, bool conAtajos);
     void ejecutarModulo(const Modulo& m);
     void ejecutarConValores(const Modulo& m, Valores v);
@@ -265,6 +273,8 @@ void Ventana::construirMenus() {
          GdkModifierType(GDK_CONTROL_MASK | GDK_SHIFT_MASK), true);
     item(m, "accion.cerrar", [this] { accionCerrar(); }, GDK_KEY_w, ctrl, true);
     gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
+    item(m, "accion.imprimir", [this] { accionImprimir(); }, GDK_KEY_p, ctrl, true);
+    gtk_menu_shell_append(GTK_MENU_SHELL(m), gtk_separator_menu_item_new());
     item(m, "accion.salir", [this] { accionSalir(); }, GDK_KEY_q, ctrl);
 
     m = menu(barra_, "menu.editar");
@@ -296,7 +306,18 @@ void Ventana::construirMenus() {
     for (const char* nombreMenu : kMenusModulos) {
         const bool hay = std::any_of(Registro::instancia().modulos().begin(), Registro::instancia().modulos().end(),
                                      [&](const auto& mod) { return std::strcmp(mod->menu(), nombreMenu) == 0; });
-        if (hay) agregarModulos(menu(barra_, ("menu." + std::string(nombreMenu)).c_str()), nombreMenu, true);
+        const bool documento = std::strcmp(nombreMenu, "documento") == 0;
+        if (!hay && !documento) continue;
+        GtkWidget* mm = menu(barra_, ("menu." + std::string(nombreMenu)).c_str());
+        agregarModulos(mm, nombreMenu, true);
+        if (documento) {
+            // Contraseñas y propiedades: funciones de la interfaz, al final del menú Documento.
+            if (hay) gtk_menu_shell_append(GTK_MENU_SHELL(mm), gtk_separator_menu_item_new());
+            item(mm, "accion.proteger", [this] { accionProteger(); }, 0, ninguna, true);
+            item(mm, "accion.quitar_contrasena", [this] { accionQuitarContrasena(); }, 0, ninguna, true);
+            gtk_menu_shell_append(GTK_MENU_SHELL(mm), gtk_separator_menu_item_new());
+            item(mm, "accion.propiedades", [this] { accionPropiedades(); }, 0, ninguna, true);
+        }
     }
 
     // Idioma: menú propio en la barra principal, antes de Ayuda.
@@ -512,6 +533,133 @@ void Ventana::accionIrAPagina() {
     if (!doc_.abierto()) return;
     gtk_widget_grab_focus(campoPagina_);
     gtk_editable_select_region(GTK_EDITABLE(campoPagina_), 0, -1);
+}
+
+std::string Ventana::carpetaInicial() const {
+    return doc_.esNuevo() ? ajustes_.obtener("ultima_carpeta") : utf8(doc_.ruta().parent_path());
+}
+
+void Ventana::accionImprimir() {
+    if (!doc_.abierto()) return;
+    imprimir(ventana(), doc_, visor_->paginaActual());
+}
+
+void Ventana::accionProteger() {
+    if (!doc_.abierto()) return;
+    try {
+        if (!permisos(doc_).puedeCambiarProteccion()) throw Error("error.permisos_autor");
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+    OpcionesProteccion o;
+    if (!pedirProteccion(ventana(), o)) return;
+    const std::string nombre = utf8(doc_.ruta().stem()) + tr("archivo.sufijo_protegido") + ".pdf";
+    const auto r = elegirPdfGuardar(ventana(), carpetaInicial(), nombre);
+    if (!r) return;
+    try {
+        guardarConContrasena(doc_, *r, o.contrasena, o.imprimir, o.copiar);
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+    ajustes_.poner("ultima_carpeta", utf8(r->parent_path()));
+    mostrarInfo(ventana(), formato(tr("mensaje.copia_protegida"), {utf8(*r)}));
+}
+
+void Ventana::accionQuitarContrasena() {
+    if (!doc_.abierto()) return;
+    try {
+        const Permisos p = permisos(doc_);
+        if (!p.cifrado) {
+            mostrarInfo(ventana(), tr("error.sin_contrasena"));
+            return;
+        }
+        if (!p.puedeCambiarProteccion()) throw Error("error.permisos_autor");
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+    const std::string nombre = utf8(doc_.ruta().stem()) + tr("archivo.sufijo_sin_contrasena") + ".pdf";
+    const auto r = elegirPdfGuardar(ventana(), carpetaInicial(), nombre);
+    if (!r) return;
+    try {
+        guardarSinContrasena(doc_, *r);
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+    ajustes_.poner("ultima_carpeta", utf8(r->parent_path()));
+    mostrarInfo(ventana(), formato(tr("mensaje.copia_sin_contrasena"), {utf8(*r)}));
+}
+
+namespace {
+
+/// Tamaño de archivo legible: «850 KB», «2.4 MB».
+std::string tamanoLegible(std::size_t bytes) {
+    char b[32];
+    if (bytes < 1024 * 1024) {
+        std::snprintf(b, sizeof(b), "%zu KB", (bytes + 1023) / 1024);
+    } else {
+        std::snprintf(b, sizeof(b), "%.1f MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
+    }
+    return b;
+}
+
+} // namespace
+
+void Ventana::accionPropiedades() {
+    if (!doc_.abierto()) return;
+    Propiedades p;
+    Permisos per;
+    try {
+        p = leerPropiedades(doc_);
+        per = permisos(doc_);
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+
+    std::string seguridad = tr("prop.seguridad.ninguna");
+    if (per.cifrado) {
+        std::string restringe;
+        const auto anadir = [&](bool permitido, const char* clave) {
+            if (permitido) return;
+            if (!restringe.empty()) restringe += ", ";
+            restringe += tr(clave);
+        };
+        anadir(per.imprimir, "prop.restriccion.imprimir");
+        anadir(per.copiar, "prop.restriccion.copiar");
+        anadir(per.modificar, "prop.restriccion.modificar");
+        seguridad = restringe.empty() ? tr("prop.seguridad.contrasena")
+                                      : formato(tr("prop.seguridad.restricciones"), {restringe});
+    }
+    const int actual = visor_->paginaActual();
+    const TamanoPagina& t = doc_.tamano(actual);
+    const auto mm = [](float pt) { return std::to_string(std::lround(pt * 25.4 / 72.0)); };
+    const std::vector<std::pair<std::string, std::string>> datos = {
+        {tr("prop.archivo"), utf8(doc_.ruta().filename())},
+        {tr("prop.tamano_archivo"), tamanoLegible(doc_.bytes().size())},
+        {tr("prop.paginas"), std::to_string(doc_.paginas())},
+        {formato(tr("prop.tamano_pagina"), {std::to_string(actual + 1)}),
+         formato(tr("prop.mm"), {mm(t.ancho), mm(t.alto)})},
+        {tr("prop.version"), p.versionPdf},
+        {tr("prop.seguridad"), seguridad},
+        {tr("prop.firmas"), tr(p.firmado ? "prop.si" : "prop.no")},
+        {tr("prop.creado"), p.creacion},
+        {tr("prop.modificado"), p.modificacion},
+        {tr("prop.creador"), p.creador},
+        {tr("prop.productor"), p.productor},
+    };
+    CamposPropiedades c{p.titulo, p.autor, p.asunto, p.palabrasClave};
+    if (!editarPropiedades(ventana(), datos, p.firmado, c)) return;
+    try {
+        escribirPropiedades(doc_, c.titulo, c.autor, c.asunto, c.palabrasClave);
+    } catch (const Error& e) {
+        mostrarError(ventana(), e);
+        return;
+    }
+    documentoCambiado(true);
 }
 
 void Ventana::ejecutarModulo(const Modulo& m) {

@@ -11,6 +11,8 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace ibz {
 class Claves;
@@ -62,5 +64,37 @@ bool pedirParametros(GtkWindow* padre, const Modulo& modulo, Valores& valores, c
 
 /// Mensaje informativo (resultado de una operación).
 void mostrarInfo(GtkWindow* padre, const std::string& texto);
+
+/// Lo elegido en el diálogo «Proteger con contraseña».
+struct OpcionesProteccion {
+    std::string contrasena;
+    bool imprimir = true; ///< permitir imprimir la copia
+    bool copiar = true;   ///< permitir copiar texto e imágenes
+};
+
+/**
+ * @brief Pide la contraseña (dos veces) y los permisos de la copia protegida.
+ * @return false si el usuario cancela.
+ */
+bool pedirProteccion(GtkWindow* padre, OpcionesProteccion& opciones);
+
+/// Campos editables del diálogo de propiedades.
+struct CamposPropiedades {
+    std::string titulo;
+    std::string autor;
+    std::string asunto;
+    std::string palabrasClave;
+    bool operator==(const CamposPropiedades&) const = default;
+};
+
+/**
+ * @brief Diálogo de propiedades del documento.
+ * @param datos     Información de solo lectura: (etiqueta ya traducida, valor).
+ * @param avisoFirma true si cambiar los datos invalidaría firmas digitales.
+ * @param campos    Valores actuales; al aceptar, los nuevos.
+ * @return true si se aceptó y algún campo cambió.
+ */
+bool editarPropiedades(GtkWindow* padre, const std::vector<std::pair<std::string, std::string>>& datos,
+                       bool avisoFirma, CamposPropiedades& campos);
 
 } // namespace ibz::gui

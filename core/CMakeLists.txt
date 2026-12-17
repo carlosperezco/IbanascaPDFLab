@@ -32,6 +32,7 @@ add_library(ibanascapdfcore OBJECT
     src/der.cpp
     src/dibujo.cpp
     src/documento.cpp
+    src/exportar.cpp
     src/firma.cpp
     src/firma_cms.cpp
     src/idioma.cpp
@@ -39,6 +40,7 @@ add_library(ibanascapdfcore OBJECT
     src/modulo.cpp
     src/numeros.cpp
     src/operaciones.cpp
+    src/propiedades.cpp
     src/rangos.cpp
     src/rutas.cpp
     src/sha256.cpp

@@ -12,7 +12,12 @@ C++20 with GTK 3, PDFium and QPDF. Part of [DonatellaTech](https://donatellatech
 - **Pages:** rotate, move, delete, duplicate, insert blank pages and reorder them by
   dragging the thumbnails.
 - **File:** new PDF with a blank page of the chosen size (A4, Letter, Legal, A5, A3).
-- **Document:** merge PDFs; split by page or by ranges, or extract pages to another PDF.
+- **Document:** merge PDFs; split by page or by ranges, or extract pages to another PDF;
+  export pages as PNG images; view and edit the properties (title, author…).
+- **Print** with the system print dialog.
+- **Passwords:** save a copy protected with a password (AES-256, optionally without
+  printing or copying) or a copy without password. Restrictions set by a PDF's author
+  are respected.
 - **Write:** add text (Helvetica, Times or Courier; size and colour) and insert PNG images.
 - **Sign:** digital signature PAdES-B-B with a `.p12`/`.pfx` certificate (visible box
   with name and date, signature drawn with the mouse, PNG image of the handwritten

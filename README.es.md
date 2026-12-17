@@ -12,7 +12,12 @@ en C++20 con GTK 3, PDFium y QPDF. Forma parte de [DonatellaTech](https://donate
 - **Páginas:** rotar, mover, eliminar, duplicar, insertar páginas en blanco y
   reordenarlas arrastrando las miniaturas.
 - **Archivo:** nuevo PDF con una página en blanco del tamaño elegido (A4, Carta, Oficio, A5, A3).
-- **Documento:** fusionar PDF; separar por página o por rangos, o extraer páginas a otro PDF.
+- **Documento:** fusionar PDF; separar por página o por rangos, o extraer páginas a otro PDF;
+  exportar páginas como imágenes PNG; ver y editar las propiedades (título, autor…).
+- **Imprimir** con el diálogo de impresión del sistema.
+- **Contraseñas:** guardar una copia protegida con contraseña (AES-256, opcionalmente sin
+  permiso para imprimir o copiar) o una copia sin contraseña. Se respetan las
+  restricciones que fije el autor de un PDF.
 - **Escribir:** añadir texto (Helvetica, Times o Courier; tamaño y color) e insertar imágenes PNG.
 - **Firmar:** firma digital PAdES-B-B con certificado `.p12`/`.pfx` (recuadro visible con
   nombre y fecha, firma dibujada con el ratón, imagen PNG de la firma manuscrita o

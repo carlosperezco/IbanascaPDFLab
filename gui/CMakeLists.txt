@@ -1,6 +1,7 @@
 # Interfaz GTK 3 (sin lógica de PDF).
 add_library(ibanascapdfgui OBJECT
     src/dialogos.cpp
+    src/imprimir.cpp
     src/miniaturas.cpp
     src/util.cpp
     src/ventana.cpp
