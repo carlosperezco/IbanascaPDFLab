@@ -544,6 +544,165 @@ bool pedirContrasena(GtkWindow* padre, bool incorrecta, std::string& contrasena)
     return ok;
 }
 
+namespace {
+
+/// Etiqueta alineada a la izquierda que ajusta las líneas largas.
+GtkWidget* parrafo(const std::string& texto, bool pequeno = false) {
+    GtkWidget* l = gtk_label_new(nullptr);
+    if (pequeno) {
+        gchar* m = g_markup_printf_escaped("<small>%s</small>", texto.c_str());
+        gtk_label_set_markup(GTK_LABEL(l), m);
+        g_free(m);
+    } else {
+        gtk_label_set_text(GTK_LABEL(l), texto.c_str());
+    }
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(l), 52);
+    return l;
+}
+
+GtkWidget* etiquetaFila(const std::string& texto) {
+    GtkWidget* l = gtk_label_new(texto.c_str());
+    gtk_label_set_xalign(GTK_LABEL(l), 1.0f);
+    return l;
+}
+
+GtkWidget* campoContrasena() {
+    GtkWidget* e = gtk_entry_new();
+    gtk_entry_set_visibility(GTK_ENTRY(e), FALSE);
+    gtk_entry_set_input_purpose(GTK_ENTRY(e), GTK_INPUT_PURPOSE_PASSWORD);
+    gtk_entry_set_activates_default(GTK_ENTRY(e), TRUE);
+    gtk_widget_set_hexpand(e, TRUE);
+    return e;
+}
+
+} // namespace
+
+bool pedirProteccion(GtkWindow* padre, OpcionesProteccion& o) {
+    GtkWidget* d = gtk_dialog_new_with_buttons(
+        tr("dialogo.proteger.titulo").c_str(), padre, GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
+        tr("boton.cancelar").c_str(), GTK_RESPONSE_CANCEL, tr("boton.aceptar").c_str(), GTK_RESPONSE_ACCEPT, nullptr);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+
+    GtkWidget* rejilla = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(rejilla), 8);
+    gtk_grid_set_column_spacing(GTK_GRID(rejilla), 12);
+    gtk_container_set_border_width(GTK_CONTAINER(rejilla), 12);
+    GtkWidget* clave1 = campoContrasena();
+    GtkWidget* clave2 = campoContrasena();
+    GtkWidget* imprimir = gtk_check_button_new_with_mnemonic(tr("dialogo.proteger.imprimir").c_str());
+    GtkWidget* copiar = gtk_check_button_new_with_mnemonic(tr("dialogo.proteger.copiar").c_str());
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(imprimir), o.imprimir);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(copiar), o.copiar);
+    GtkWidget* error = gtk_label_new(nullptr);
+    gtk_label_set_xalign(GTK_LABEL(error), 0.0f);
+    gtk_widget_set_no_show_all(error, TRUE);
+
+    gtk_grid_attach(GTK_GRID(rejilla), parrafo(tr("dialogo.proteger.texto")), 0, 0, 2, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), etiquetaFila(tr("dialogo.proteger.contrasena")), 0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), clave1, 1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), etiquetaFila(tr("dialogo.proteger.repetir")), 0, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), clave2, 1, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), imprimir, 1, 3, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), copiar, 1, 4, 1, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), error, 0, 5, 2, 1);
+    gtk_grid_attach(GTK_GRID(rejilla), parrafo(tr("dialogo.proteger.aviso"), true), 0, 6, 2, 1);
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), rejilla);
+    gtk_widget_show_all(d);
+
+    bool ok = false;
+    while (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) {
+        const std::string a = gtk_entry_get_text(GTK_ENTRY(clave1));
+        const std::string b = gtk_entry_get_text(GTK_ENTRY(clave2));
+        const char* problema = a.empty() ? "dialogo.proteger.vacia" : (a != b ? "dialogo.proteger.no_coinciden" : nullptr);
+        if (problema) {
+            gchar* m = g_markup_printf_escaped("<span foreground='#c62828'>%s</span>", tr(problema).c_str());
+            gtk_label_set_markup(GTK_LABEL(error), m);
+            g_free(m);
+            gtk_widget_show(error);
+            gtk_widget_grab_focus(a.empty() ? clave1 : clave2);
+            continue;
+        }
+        o.contrasena = a;
+        o.imprimir = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(imprimir));
+        o.copiar = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(copiar));
+        ok = true;
+        break;
+    }
+    // Las contraseñas no quedan en los campos de texto después de cerrar.
+    gtk_entry_set_text(GTK_ENTRY(clave1), "");
+    gtk_entry_set_text(GTK_ENTRY(clave2), "");
+    gtk_widget_destroy(d);
+    return ok;
+}
+
+bool editarPropiedades(GtkWindow* padre, const std::vector<std::pair<std::string, std::string>>& datos,
+                       bool avisoFirma, CamposPropiedades& campos) {
+    GtkWidget* d = gtk_dialog_new_with_buttons(
+        tr("dialogo.propiedades.titulo").c_str(), padre,
+        GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT), tr("boton.cancelar").c_str(),
+        GTK_RESPONSE_CANCEL, tr("boton.aceptar").c_str(), GTK_RESPONSE_ACCEPT, nullptr);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+
+    GtkWidget* rejilla = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(rejilla), 6);
+    gtk_grid_set_column_spacing(GTK_GRID(rejilla), 12);
+    gtk_container_set_border_width(GTK_CONTAINER(rejilla), 12);
+    int fila = 0;
+
+    const auto editable = [&](const char* clave, const std::string& valor) {
+        GtkWidget* e = gtk_entry_new();
+        gtk_entry_set_text(GTK_ENTRY(e), valor.c_str());
+        gtk_entry_set_width_chars(GTK_ENTRY(e), 40);
+        gtk_entry_set_activates_default(GTK_ENTRY(e), TRUE);
+        gtk_widget_set_hexpand(e, TRUE);
+        gtk_grid_attach(GTK_GRID(rejilla), etiquetaFila(tr(clave)), 0, fila, 1, 1);
+        gtk_grid_attach(GTK_GRID(rejilla), e, 1, fila, 1, 1);
+        ++fila;
+        return e;
+    };
+    GtkWidget* titulo = editable("prop.titulo", campos.titulo);
+    GtkWidget* autor = editable("prop.autor", campos.autor);
+    GtkWidget* asunto = editable("prop.asunto", campos.asunto);
+    GtkWidget* claves = editable("prop.palabras_clave", campos.palabrasClave);
+    if (avisoFirma) {
+        gtk_grid_attach(GTK_GRID(rejilla), parrafo(tr("prop.aviso_firma"), true), 1, fila++, 1, 1);
+    }
+
+    gtk_grid_attach(GTK_GRID(rejilla), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), 0, fila++, 2, 1);
+    for (const auto& [etiqueta, valor] : datos) {
+        if (valor.empty()) continue;
+        GtkWidget* v = gtk_label_new(valor.c_str());
+        gtk_label_set_xalign(GTK_LABEL(v), 0.0f);
+        gtk_label_set_selectable(GTK_LABEL(v), TRUE);
+        gtk_label_set_line_wrap(GTK_LABEL(v), TRUE);
+        gtk_label_set_line_wrap_mode(GTK_LABEL(v), PANGO_WRAP_WORD_CHAR);
+        gtk_label_set_max_width_chars(GTK_LABEL(v), 48);
+        GtkWidget* e = etiquetaFila(etiqueta);
+        gtk_widget_set_valign(e, GTK_ALIGN_START);
+        gtk_grid_attach(GTK_GRID(rejilla), e, 0, fila, 1, 1);
+        gtk_grid_attach(GTK_GRID(rejilla), v, 1, fila, 1, 1);
+        ++fila;
+    }
+    gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(d))), rejilla);
+    gtk_widget_show_all(d);
+    gtk_widget_grab_focus(titulo);
+
+    bool cambiado = false;
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) {
+        CamposPropiedades nuevos;
+        nuevos.titulo = gtk_entry_get_text(GTK_ENTRY(titulo));
+        nuevos.autor = gtk_entry_get_text(GTK_ENTRY(autor));
+        nuevos.asunto = gtk_entry_get_text(GTK_ENTRY(asunto));
+        nuevos.palabrasClave = gtk_entry_get_text(GTK_ENTRY(claves));
+        cambiado = !(nuevos == campos);
+        campos = std::move(nuevos);
+    }
+    gtk_widget_destroy(d);
+    return cambiado;
+}
+
 void mostrarErrorTexto(GtkWindow* padre, const std::string& principal, const std::string& detalle) {
     GtkWidget* d = gtk_message_dialog_new(padre, GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
                                           GTK_MESSAGE_ERROR, GTK_BUTTONS_NONE, "%s", principal.c_str());

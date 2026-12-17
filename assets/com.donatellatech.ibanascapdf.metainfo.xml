@@ -22,9 +22,12 @@
       <li>Rotate, move, delete, duplicate and insert pages</li>
       <li xml:lang="es">Girar, mover, borrar, duplicar e insertar páginas</li>
       <li xml:lang="it">Ruotare, spostare, eliminare, duplicare e inserire pagine</li>
-      <li>Merge and split documents</li>
-      <li xml:lang="es">Unir y dividir documentos</li>
-      <li xml:lang="it">Unire e dividere documenti</li>
+      <li>Merge and split documents, and export pages as PNG images</li>
+      <li xml:lang="es">Unir y dividir documentos, y exportar páginas como imágenes PNG</li>
+      <li xml:lang="it">Unire e dividere documenti ed esportare pagine come immagini PNG</li>
+      <li>Print, and protect documents with a password</li>
+      <li xml:lang="es">Imprimir y proteger documentos con contraseña</li>
+      <li xml:lang="it">Stampare e proteggere documenti con password</li>
       <li>Add text and PNG images</li>
       <li xml:lang="es">Añadir texto e imágenes PNG</li>
       <li xml:lang="it">Aggiungere testo e immagini PNG</li>
@@ -51,12 +54,55 @@
     <keyword>merge</keyword>
     <keyword>split</keyword>
   </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A PDF open with page thumbnails</caption>
+      <caption xml:lang="es">Un PDF abierto con las miniaturas de las páginas</caption>
+      <caption xml:lang="it">Un PDF aperto con le miniature delle pagine</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/ventana-principal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Signing a document with a signature drawn with the mouse</caption>
+      <caption xml:lang="es">Firma de un documento con una firma dibujada con el ratón</caption>
+      <caption xml:lang="it">Firma di un documento con una firma disegnata con il mouse</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/firma.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Rotating and organizing pages</caption>
+      <caption xml:lang="es">Girar y organizar páginas</caption>
+      <caption xml:lang="it">Ruotare e organizzare le pagine</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/IbanascaPDFLab/master/screenshots/paginas.png</image>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://donatellatech.com/IbanascaPDFLab/</url>
+  <url type="help">https://donatellatech.com/IbanascaPDFLab/?lang=en&amp;p=manual</url>
+  <url type="donation">https://buymeacoffee.com/CarlosNPerezM</url>
   <url type="bugtracker">https://github.com/carlosperezco/IbanascaPDFLab/issues</url>
   <url type="vcs-browser">https://github.com/carlosperezco/IbanascaPDFLab</url>
   <update_contact>contacto@donatellatech.com</update_contact>
   <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#a5d6a7</color>
+    <color type="primary" scheme_preference="dark">#1f5e1c</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
   <releases>
+    <release version="1.3.0" date="2026-12-17">
+      <description>
+        <p>Print, protect with a password or remove it, document properties and export pages as PNG images.</p>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-12-02">
+      <description>
+        <p>The Windows installer registers the program with a fixed name, so updates replace the previous version.</p>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-01">
       <description>
         <p>Linux builds can use the Poppler library from the distribution to draw the pages.</p>

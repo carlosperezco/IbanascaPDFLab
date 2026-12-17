@@ -4,6 +4,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- **Print** (File › Print, Ctrl+P) with the system print dialog (native on Windows,
+  GTK/CUPS on Linux): pages are drawn at the printer resolution (up to 300 dpi), scaled
+  down to the printable area when needed, centred and turned to match their shape.
+- **Protect with password** (Document menu): saves a copy encrypted with AES-256, with
+  the option to forbid printing or copying. **Remove password** saves a copy without
+  protection. The open document does not change.
+- **Document properties** (Document menu): file size, pages, page size, PDF version,
+  security, digital signature, dates and producing application; title, author,
+  subject and keywords can be edited (can be undone).
+- **Export pages as images (PNG)** at 96, 150 or 300 dpi.
+- Restrictions set by the author of a PDF with an owner password (no printing, no
+  copying) are respected: the program does not print, export or remove the protection
+  of such a document unless it was opened with that password.
+- Core tests for properties, passwords, permissions and PNG export.
+
+## [1.2.1] - 2026-12-02
+
+### Changed
+- Windows installer: the program is registered in Windows with a fixed key
+  ("IbanascaPDFLab") and the name "Ibanasca PDF Lab", so each update replaces the
+  previous one in "Apps" and can be managed by winget. The installer removes the
+  entries left by versions up to 1.2.0. The program itself and the user's settings
+  do not change.
+- Linux metadata (AppStream): screenshots, help and donation links, brand colours and
+  supported input devices, so software centres show the program more completely. The
+  desktop file declares `StartupWMClass` and `StartupNotify`.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

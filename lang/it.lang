@@ -31,6 +31,10 @@ accion.primera_pagina = Pr_ima pagina
 accion.ultima_pagina = _Ultima pagina
 accion.ir_a_pagina = _Vai alla pagina…
 accion.acerca_de = _Informazioni su Ibanasca PDF Lab
+accion.imprimir = S_tampa…
+accion.proteger = _Proteggi con password…
+accion.quitar_contrasena = _Rimuovi password…
+accion.propiedades = Pr_oprietà…
 
 dialogo.abrir = Apri PDF
 dialogo.guardar_como = Salva PDF come
@@ -58,6 +62,8 @@ filtro.certificado = Certificati (.p12, .pfx)
 filtro.pdf = Documenti PDF
 archivo.sin_titulo = Senza titolo
 archivo.sufijo = -modificato
+archivo.sufijo_protegido = -protetto
+archivo.sufijo_sin_contrasena = -senza-password
 
 estado.sin_documento = Nessun documento
 estado.pagina_antes = Pagina
@@ -98,6 +104,14 @@ error.firma = Impossibile creare la firma digitale.
 error.firma_cifrado = Il documento è protetto da password e questa versione non può firmarlo. Usi una copia senza protezione.
 error.ya_firmado = Il documento ha già una firma digitale. Questa versione supporta una sola firma per documento.
 error.desconocido = Errore imprevisto.
+error.imprimir = Impossibile stampare il documento.
+error.permisos_imprimir = L'autore di questo PDF non ne consente la stampa.
+error.permisos_copiar = L'autore di questo PDF non consente di copiarne il contenuto né di esportarne le pagine come immagini.
+error.permisos_autor = L'autore di questo PDF ha limitato i permessi con una password del proprietario. Per modificare o rimuovere la protezione, aprilo con quella password.
+error.contrasena_vacia = Scrivi una password.
+error.sin_contrasena = Questo documento non ha password.
+error.imagen_grande = La pagina è troppo grande per esportarla a quella risoluzione. Scegli una risoluzione più bassa.
+error.dibujar = Impossibile disegnare la pagina.
 
 # Módulos de páginas
 modulo.rotar_derecha.nombre = Ruota a _destra
@@ -181,6 +195,11 @@ firma.aspecto.fecha = Data: {1}
 # Módulos de documento
 modulo.fusionar.nombre = _Unisci con altri PDF…
 modulo.separar.nombre = _Dividi o estrai pagine…
+modulo.exportar_imagen.nombre = _Esporta pagine come immagini (PNG)…
+param.ppp = Risoluzione:
+param.ppp.96 = 96 dpi (schermo)
+param.ppp.150 = 150 dpi (normale)
+param.ppp.300 = 300 dpi (stampa)
 param.archivos = PDF da aggiungere:
 param.donde = Inserisci:
 param.donde.final = Alla fine
@@ -214,6 +233,45 @@ error.dibujo = Il disegno della firma non è valido.
 error.dibujo_vacio = Disegni la firma prima di confermare.
 error.firma_no_disponible = La firma digitale non è disponibile in questa versione.
 error.certificado_algoritmo = Il certificato usa un tipo di chiave non supportato (solo RSA ed ECDSA).
+
+# Stampa, password e proprietà
+dialogo.proteger.titulo = Proteggi con password
+dialogo.proteger.texto = Verrà salvata una copia protetta del documento. Il documento aperto non cambia.
+dialogo.proteger.contrasena = Password:
+dialogo.proteger.repetir = Ripeti password:
+dialogo.proteger.imprimir = Consenti la _stampa
+dialogo.proteger.copiar = Consenti di _copiare testo e immagini
+dialogo.proteger.aviso = Se dimentichi la password non potrai aprire la copia. Conservala in un luogo sicuro.
+dialogo.proteger.vacia = Scrivi una password.
+dialogo.proteger.no_coinciden = Le password non coincidono.
+mensaje.copia_protegida = La copia protetta è stata salvata:\n{1}
+mensaje.copia_sin_contrasena = La copia senza password è stata salvata:\n{1}
+dialogo.propiedades.titulo = Proprietà del documento
+prop.titulo = Titolo:
+prop.autor = Autore:
+prop.asunto = Oggetto:
+prop.palabras_clave = Parole chiave:
+prop.aviso_firma = Il documento ha una firma digitale: modificare questi dati la invalida.
+prop.archivo = File:
+prop.tamano_archivo = Dimensione del file:
+prop.paginas = Pagine:
+prop.tamano_pagina = Dimensioni della pagina {1}:
+prop.mm = {1} × {2} mm
+prop.version = Versione PDF:
+prop.seguridad = Sicurezza:
+prop.seguridad.ninguna = Nessuna password
+prop.seguridad.contrasena = Protetto da password
+prop.seguridad.restricciones = Protetto; l'autore non consente: {1}
+prop.restriccion.imprimir = stampare
+prop.restriccion.copiar = copiare
+prop.restriccion.modificar = modificare
+prop.firmas = Firma digitale:
+prop.si = Sì
+prop.no = No
+prop.creado = Creato:
+prop.modificado = Modificato:
+prop.creador = Creato con:
+prop.productor = Generato da:
 
 # Solo Android
 android.organizar = Organizza pagine
